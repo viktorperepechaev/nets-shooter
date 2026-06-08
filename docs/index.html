@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arena · документация</title>
+<style>
+  :root { --bg:#14161c; --ink:#e7e6df; --muted:#8a8d98; --line:rgba(255,255,255,.1); --accent:#46c39a; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    line-height: 1.7; padding: 48px 20px;
+  }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 500; letter-spacing: .04em; }
+  h2 { font-size: 15px; font-weight: 500; color: var(--accent); margin-top: 36px; letter-spacing: .06em; text-transform: uppercase; }
+  p, li { color: var(--ink); }
+  ul { padding-left: 18px; }
+  a { color: var(--accent); }
+  code { background:#1b1e26; border:1px solid var(--line); border-radius:4px; padding:1px 6px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  hr { border: none; border-top: 1px solid var(--line); margin: 36px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h2>Что это</h2>
+  <p>
+    Браузерная realtime-игра с авторитетным сервером. Каждый игрок управляет
+    шариком, видит остальных в общей арене. Состояние мира считает сервер,
+    клиент только отправляет ввод и рисует присланные снапшоты.
+  </p>
+
+  <h2>Функционал</h2>
+  <ul>
+    <li>Подключение к общей арене из браузера.</li>
+    <li>Движение на <code>W</code> <code>A</code> <code>S</code> <code>D</code>.</li>
+    <li>Несколько игроков одновременно видят друг друга в реальном времени.</li>
+    <li>Предсказание движения на клиенте (отзывчивое управление без задержки сети).</li>
+    <li>Интерполяция чужих игроков для плавности.</li>
+    <li>Стрельба кликом мыши, урон, смерть и респаун.</li>
+  </ul>
+
+  <h2>Как устроено</h2>
+  <ul>
+    <li>Транспорт — WebSocket поверх TLS (WSS), TLS терминирует Caddy.</li>
+    <li>Сервер на C++ (uWebSockets): авторитетный игровой цикл ~60 Гц, рассылка снапшотов.</li>
+    <li>Клиент на JS + Canvas: client-side prediction + server reconciliation (модель Гамбетты), entity interpolation с jitter-буфером.</li>
+    <li>Развёртывание — Docker Compose: игровой сервер + Caddy (HTTPS, статика, проксирование <code>/ws</code>).</li>
+  </ul>
+
+  <hr>
+  <p>Исходный код: <a href="https://github.com/viktorperepechaev/nets-shooter" target="_blank" rel="noopener">github.com/viktorperepechaev/nets-shooter</a></p>
+</main>
+</body>
+</html>

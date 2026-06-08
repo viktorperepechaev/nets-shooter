@@ -1,1 +1,1 @@
-# nets-shooter
+Тут документация: https://viktorperepechaev.ru/docs
