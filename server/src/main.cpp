@@ -19,6 +19,7 @@ struct Player {
   double cooldown = 0;
   double hp = 0;
   uint32_t last_seq = 0;
+  std::string name;
 };
 
 struct Shot {
@@ -67,6 +68,34 @@ static std::string f2(double v) {
   return buf;
 }
 
+static std::string json_escape(const std::string &s) {
+  std::string o;
+  o.reserve(s.size() + 2);
+  for (char c : s) {
+    switch (c) {
+    case '"':
+      o += "\\\"";
+      break;
+    case '\\':
+      o += "\\\\";
+      break;
+    case '\n':
+      o += "\\n";
+      break;
+    case '\r':
+      o += "\\r";
+      break;
+    case '\t':
+      o += "\\t";
+      break;
+    default:
+      if ((unsigned char)c >= 0x20)
+        o += c; // управляющие символы выбрасываем
+    }
+  }
+  return o;
+}
+
 static std::string build_snapshot(const World &w) {
   std::string s = "{\"players\":[";
   bool first = true;
@@ -77,7 +106,8 @@ static std::string build_snapshot(const World &w) {
     s += "{\"id\":" + std::to_string(kv.first) + ",\"x\":" + f2(kv.second.x) +
          ",\"y\":" + f2(kv.second.y) +
          ",\"hp\":" + std::to_string((int)(kv.second.hp + 0.5)) +
-         ",\"seq\":" + std::to_string(kv.second.last_seq) + "}";
+         ",\"seq\":" + std::to_string(kv.second.last_seq) +
+         ",\"name\":\"" + json_escape(kv.second.name) + "\"}";
   }
   s += "],\"shots\":[";
   first = true;
@@ -174,6 +204,18 @@ int main() {
              auto it = world.players.find(id);
              if (it == world.players.end())
                return;
+
+             if (!msg.empty() && msg[0] == 'n') {
+               std::string_view nv = msg;
+               nv.remove_prefix(1);
+               while (!nv.empty() && nv.front() == ' ')
+                 nv.remove_prefix(1);
+               std::string name(nv);
+               if (name.size() > 16)
+                 name.resize(16);
+               it->second.name = name;
+               return;
+             }
 
              if (!msg.empty() && msg[0] == 's') {
                Player &p = it->second;

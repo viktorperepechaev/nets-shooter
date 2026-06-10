@@ -38,9 +38,43 @@
     background: #262a34; border: 1px solid var(--line); border-radius: 4px;
     padding: 1px 6px; color: var(--ink); font-size: 11px;
   }
+  #nameGate {
+    position: fixed; inset: 0; z-index: 10;
+    background: rgba(20,22,28,.92);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #nameGate .box {
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 24px 28px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  #nameGate label {
+    font-size: 12px; color: var(--muted);
+    letter-spacing: .12em; text-transform: uppercase;
+  }
+  #nameGate input {
+    background: #262a34; border: 1px solid var(--line); border-radius: 6px;
+    color: var(--ink); padding: 8px 10px; font: inherit; font-size: 14px;
+    outline: none; min-width: 220px;
+  }
+  #nameGate input:focus { border-color: var(--accent); }
+  #nameGate button {
+    background: var(--accent); border: none; border-radius: 6px;
+    color: #11231d; padding: 8px 10px; font: inherit; font-weight: 600;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
+  <div id="nameGate">
+    <div class="box">
+      <label>Введите имя</label>
+      <input id="nameInput" maxlength="16" placeholder="имя" autocomplete="off">
+      <button id="playBtn">играть</button>
+    </div>
+  </div>
   <header>
     <h1>arena — v0</h1>
     <div id="status">подключение…</div>

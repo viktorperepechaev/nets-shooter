@@ -43,14 +43,23 @@ function applyInput(pos, mask, dt) {
   pos.y = Math.max(RADIUS, Math.min(arenaH - RADIUS, pos.y));
 }
 
-const proto = location.protocol === "https:" ? "wss" : "ws";
-const ws = new WebSocket(`${proto}://${location.host}/ws`);
+let ws = null;
+let playerName = "";
 
-ws.onopen  = () => { statusEl.textContent = "подключено"; statusEl.classList.add("on"); };
-ws.onclose = () => { statusEl.textContent = "соединение закрыто"; statusEl.classList.remove("on"); };
-ws.onerror = () => { statusEl.textContent = "ошибка соединения"; };
+function connect() {
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(`${proto}://${location.host}/ws`);
 
-ws.onmessage = (ev) => {
+  ws.onopen  = () => {
+    statusEl.textContent = "подключено"; statusEl.classList.add("on");
+    ws.send("n " + playerName);
+  };
+  ws.onclose = () => { statusEl.textContent = "соединение закрыто"; statusEl.classList.remove("on"); };
+  ws.onerror = () => { statusEl.textContent = "ошибка соединения"; };
+  ws.onmessage = onMessage;
+}
+
+function onMessage(ev) {
   const msg = JSON.parse(ev.data);
   if (msg.type === "welcome") {
     myId = msg.you;
@@ -89,7 +98,7 @@ ws.onmessage = (ev) => {
       }
     }
   }
-};
+}
 
 function findById(list, id) {
   return list.find((e) => e.id === id) || null;
@@ -138,10 +147,12 @@ function setKey(k, down) {
 }
 
 addEventListener("keydown", (e) => {
+  if (e.target && e.target.tagName === "INPUT") return;
   const k = e.key.toLowerCase();
   if (KEY[k]) { setKey(k, true); e.preventDefault(); }
 });
 addEventListener("keyup", (e) => {
+  if (e.target && e.target.tagName === "INPUT") return;
   const k = e.key.toLowerCase();
   if (KEY[k]) { setKey(k, false); e.preventDefault(); }
 });
@@ -150,7 +161,7 @@ addEventListener("blur", () => {
 });
 
 canvas.addEventListener("mousedown", (e) => {
-  if (ws.readyState !== WebSocket.OPEN) return;
+  if (!ws || ws.readyState !== WebSocket.OPEN) return;
   const r = canvas.getBoundingClientRect();
   const tx = (e.clientX - r.left) * (canvas.width  / r.width);
   const ty = (e.clientY - r.top)  * (canvas.height / r.height);
@@ -189,7 +200,7 @@ function sampleInput() {
   inputSeq += 1;
   applyInput(predicted, mask, dtq);
   pending.push({ seq: inputSeq, mask, dt: dtq });
-  if (ws.readyState === WebSocket.OPEN) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
     ws.send(`i ${inputSeq} ${mask} ${dtMs.toFixed(1)}`);
   }
 }
@@ -288,9 +299,26 @@ function draw() {
     ctx.fillStyle = "rgba(231,230,223,0.9)";
     ctx.font = "12px ui-monospace, Menlo, Consolas, monospace";
     ctx.textAlign = "center";
-    ctx.fillText("#" + p.id + (me ? " (вы)" : ""), px, barY - 4);
+    const label = p.name ? p.name : ("#" + p.id);
+    ctx.fillText(label + (me ? " (вы)" : ""), px, barY - 4);
   }
 
   requestAnimationFrame(draw);
 }
+
+const gate = document.getElementById("nameGate");
+const nameInput = document.getElementById("nameInput");
+const playBtn = document.getElementById("playBtn");
+
+function submitName() {
+  playerName = nameInput.value.trim().slice(0, 16) || "Гость";
+  gate.style.display = "none";
+  connect();
+}
+playBtn.addEventListener("click", submitName);
+nameInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") submitName();
+});
+nameInput.focus();
+
 draw();
